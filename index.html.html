@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Acak Seat Kelas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f3efe6;--panel:#fffdf8;--ink:#1f2a24;--muted:#6b756e;--line:#d9d2c0;
+  --board:#24443a;--board-ink:#f1f5ee;--desk:#e4c48f;--desk-edge:#b98f52;--seat:#fffaf0;
+  --m:#2f6fb5;--f:#c9487a;--accent:#24443a;--accent-ink:#fff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171c19;--panel:#202723;--ink:#eef1ea;--muted:#9aa59d;--line:#35403a;
+  --board:#2d5546;--board-ink:#f1f5ee;--desk:#6d5636;--desk-edge:#8f7448;--seat:#2a322d;
+  --m:#6fa8e6;--f:#ee7fa8;--accent:#e4c48f;--accent-ink:#1f2a24;}}
+:root[data-theme="dark"]{
+  --bg:#171c19;--panel:#202723;--ink:#eef1ea;--muted:#9aa59d;--line:#35403a;
+  --board:#2d5546;--board-ink:#f1f5ee;--desk:#6d5636;--desk-edge:#8f7448;--seat:#2a322d;
+  --m:#6fa8e6;--f:#ee7fa8;--accent:#e4c48f;--accent-ink:#1f2a24;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:60ch}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 12px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.stepper{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stepper button{width:44px;border:0;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.stepper input{width:70px;text-align:center;border:0;border-inline:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:20px;font-weight:600;padding:8px 0}
+.stepper input::-webkit-inner-spin-button{display:none}
+.hint{color:var(--muted);font-size:14px}
+.legend span{margin-right:14px;font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:12px}
+.chip{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--seat);color:var(--ink);font:inherit;cursor:pointer}
+.chip b{font-weight:600}
+.chip .g{font-size:20px;line-height:1;min-width:1ch;text-align:center;color:var(--muted)}
+.m{color:var(--m)!important}.f{color:var(--f)!important}
+button:focus-visible,input:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+.go{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font:inherit;cursor:pointer}
+.board{background:var(--board);color:var(--board-ink);text-align:center;border-radius:8px;padding:10px;margin:0 auto 18px;max-width:420px;font-weight:600;border-bottom:6px solid var(--desk-edge)}
+.scroll{overflow-x:auto;padding-bottom:6px}
+.room{display:flex;align-items:flex-start;gap:22px;width:max-content;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:22px}
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--desk);border:2px solid var(--desk-edge);border-radius:10px;padding:5px}
+.seat{width:64px;height:54px;border-radius:7px;background:var(--seat);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1.05;color:var(--ink)}
+.seat small{font-size:15px;font-weight:600}
+.seat.empty{background:transparent;border:2px dashed var(--desk-edge);color:var(--muted);font-weight:400}
+.seat.pop{animation:pop .35s ease both}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.seat.pop{animation:none}}
+@media (max-width:560px){.seat{width:52px;height:48px;font-size:16px}.room{gap:14px}.col{gap:14px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Acak Seat Kelas</h1>
+  <p class="sub">Masukkan jumlah murid, atur gender kalau perlu, lalu acak. Satu bangku berisi dua kursi, dan cowo-cewe diusahakan duduk sebangku.</p>
+
+  <section>
+    <h2>Jumlah murid</h2>
+    <div class="row">
+      <div class="stepper">
+        <button id="minus" aria-label="Kurangi">−</button>
+        <input id="n" type="number" min="1" max="80" value="30" inputmode="numeric" aria-label="Jumlah murid">
+        <button id="plus" aria-label="Tambah">+</button>
+      </div>
+      <span class="hint">Maksimal 80</span>
+    </div>
+    <h2 style="margin-top:18px">Nomor absen</h2>
+    <p class="hint legend" style="margin:0">Ketuk nomor untuk ganti gender: <span class="m">♂ cowo</span><span class="f">♀ cewe</span></p>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section>
+    <div class="row" style="margin-bottom:16px">
+      <button class="go" id="shuffle">Acak seat</button>
+      <button class="ghost" id="clear">Kosongkan</button>
+      <span class="hint" id="info"></span>
+    </div>
+    <div class="board">Papan tulis</div>
+    <div class="scroll"><div class="room" id="room"></div></div>
+  </section>
+</main>
+<script>
+(function(){
+  var MAX=80, n=30, genders=[], seats=null;
+  var $=function(id){return document.getElementById(id)};
+  var sym={M:'♂',F:'♀'};
+
+  // Unbiased random integer in [0, k) via crypto + rejection sampling
+  function randInt(k){
+    var lim=Math.floor(4294967296/k)*k, a=new Uint32Array(1);
+    do{crypto.getRandomValues(a)}while(a[0]>=lim);
+    return a[0]%k;
+  }
+  function shuffle(arr){
+    for(var i=arr.length-1;i>0;i--){var j=randInt(i+1),t=arr[i];arr[i]=arr[j];arr[j]=t}
+    return arr;
+  }
+  // Pick columns x rows so the desk grid is as square as possible: columns and rows both counted per desk (bangku).
+  // Desks are spread evenly across columns; any extra desks go to the leftmost columns first.
+  function layout(count){
+    var desks=Math.ceil(count/2), best=null;
+    for(var cols=1;cols<=desks;cols++){
+      var rows=Math.ceil(desks/cols), score=Math.abs(Math.log(cols/rows));
+      if(best===null||score<best.score-1e-9)best={cols:cols,rows:rows,score:score};
+    }
+    var base=Math.floor(desks/best.cols), extra=desks%best.cols, heights=[];
+    for(var c=0;c<best.cols;c++)heights.push(base+(c<extra?1:0));
+    // The half-empty desk (odd count) goes to the back row, as far left as possible among the back-row desks that exist
+    var tallCols=extra>0?extra:best.cols, emptyDesk=-1;
+    for(var t=0;t<tallCols;t++)emptyDesk+=heights[t];
+    return {desks:desks,cols:best.cols,rows:best.rows,heights:heights,emptyDesk:emptyDesk,emptySeat:count%2?emptyDesk*2+1:-1};
+  }
+  // Random pairing: boy-girl pairs first, leftovers (same gender / unset) paired randomly
+  function pairSeats(){
+    var M=[],F=[],U=[];
+    for(var i=0;i<n;i++){(genders[i]==='M'?M:genders[i]==='F'?F:U).push(i)}
+    shuffle(M);shuffle(F);shuffle(U);
+    var pairs=[];
+    while(M.length&&F.length)pairs.push([M.pop(),F.pop()]);
+    var rest=M.length?M:F;
+    while(rest.length&&U.length)pairs.push([rest.pop(),U.pop()]);
+    var pool=shuffle(rest.concat(U));
+    while(pool.length>1)pairs.push([pool.pop(),pool.pop()]);
+    var single=pool.length?pool[0]:null;
+    pairs.forEach(function(p){if(randInt(2))p.reverse()});
+    shuffle(pairs);
+    var L=layout(n), out=[], k=0;
+    for(var d=0;d<L.desks;d++){
+      if(single!==null&&d===L.emptyDesk){out.push(single,null)}
+      else{var pr=pairs[k++];out.push(pr[0],pr[1])}
+    }
+    return out;
+  }
+  function gClass(i){return genders[i]==='M'?'m':genders[i]==='F'?'f':''}
+
+  function renderChips(){
+    var h='';
+    for(var i=0;i<n;i++){
+      h+='<button class="chip" data-i="'+i+'" aria-label="Absen '+(i+1)+'"><b>'+(i+1)+'</b><span class="g '+gClass(i)+'">'+(sym[genders[i]]||'•')+'</span></button>';
+    }
+    $('chips').innerHTML=h;
+  }
+  function renderRoom(animate){
+    var L=layout(n), h='', c=0, left=0;
+    for(var d=0;d<L.desks;d++){
+      if(left===0){if(c>0)h+='</div>';h+='<div class="col">';left=L.heights[c++]}
+      left--;
+      h+='<div class="desk">';
+      for(var s=0;s<2;s++){
+        var p=d*2+s;
+        if(p===L.emptySeat){h+='<div class="seat empty">–</div>';continue}
+        var st=seats?seats[p]:null;
+        if(st===null){h+='<div class="seat empty">?</div>'}
+        else{
+          h+='<div class="seat'+(animate?' pop':'')+'" style="animation-delay:'+(animate?Math.min(p*12,500):0)+'ms"><span>'+(st+1)+'</span><small class="'+gClass(st)+'">'+(sym[genders[st]]||'')+'</small></div>';
+        }
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+    $('room').innerHTML=h;
+    $('info').textContent=L.desks+' bangku, '+L.cols+' kolom × '+L.rows+' baris'+(n%2?' (1 kursi kosong)':'');
+  }
+  function setN(v){
+    v=Math.max(1,Math.min(MAX,parseInt(v,10)||1));
+    n=v;$('n').value=v;
+    while(genders.length<n)genders.push('');
+    seats=null;
+    renderChips();renderRoom(false);
+  }
+
+  $('n').addEventListener('input',function(){if($('n').value!=='')setN($('n').value)});
+  $('n').addEventListener('blur',function(){setN($('n').value)});
+  $('minus').onclick=function(){setN(n-1)};
+  $('plus').onclick=function(){setN(n+1)};
+  $('chips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip');if(!b)return;
+    var i=+b.dataset.i;
+    genders[i]=genders[i]==='M'?'F':'M';
+    var g=b.querySelector('.g');g.textContent=sym[genders[i]];g.className='g '+gClass(i);
+    if(seats)renderRoom(false);
+  });
+  $('shuffle').onclick=function(){
+    seats=pairSeats();
+    renderRoom(true);
+  };
+  $('clear').onclick=function(){seats=null;renderRoom(false)};
+
+  setN(30);
+})();
+</script>
+</body>
+</html>
